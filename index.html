@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Iliade - 3 Round</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .round-indicator {
+            background: #667eea;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: #f5f5f5;
+            padding: 1.25rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .quiz-section {
+            display: none;
+        }
+        
+        .quiz-section.active {
+            display: block;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .question-number {
+            font-size: 14px;
+            color: #999;
+            font-weight: 600;
+        }
+        
+        .timer {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            transition: color 0.3s;
+        }
+        
+        .timer.warning {
+            color: #ff9800;
+        }
+        
+        .timer.danger {
+            color: #f44336;
+        }
+        
+        .clue-box {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 16px;
+            line-height: 1.7;
+            color: #333;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #f0f0f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        input[type="text"]:disabled {
+            background: #f5f5f5;
+            color: #999;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .feedback {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 15px;
+            font-weight: 600;
+            display: none;
+            border-left: 4px solid;
+        }
+        
+        .feedback.show {
+            display: block;
+        }
+        
+        .feedback.correct {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+        
+        .feedback.incorrect {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .button-group .btn {
+            flex: 1;
+        }
+        
+        .btn.hidden {
+            display: none;
+        }
+        
+        .results-section {
+            text-align: center;
+        }
+        
+        .results-section h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+        
+        .final-score {
+            font-size: 64px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        
+        .final-message {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 2rem;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .results-section .btn {
+            width: 100%;
+        }
+
+        .round-summary {
+            background: #f5f5f5;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .round-summary p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .round-summary .score {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚔️ Quiz Iliade</h1>
+            <p>Chi è questo personaggio?</p>
+        </div>
+        
+        <div class="round-indicator" id="round-indicator">Round 1: Indizi narrativi</div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Domanda</div>
+                <div class="stat-value"><span id="current-question">1</span>/<span id="total-questions">13</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Punti totali</div>
+                <div class="stat-value" id="points-display">0</div>
+            </div>
+        </div>
+        
+        <!-- ROUND 1: Indizi narrativi -->
+        <div id="round1-section" class="quiz-section active">
+            <div class="question-header">
+                <span class="question-number" id="question-progress">Domanda 1 di 13</span>
+                <div class="timer" id="timer">30</div>
+            </div>
+            
+            <div class="clue-box" id="clue"></div>
+            
+            <div class="input-group">
+                <input type="text" id="answer-input" placeholder="Scrivi il nome del personaggio..." autocomplete="off">
+                <button class="btn" onclick="checkAnswer()">Rispondi</button>
+            </div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <div class="button-group">
+                <button class="btn hidden" id="next-button" onclick="nextQuestion()">Prossima domanda →</button>
+                <button class="btn" id="skip-button" onclick="skipQuestion()">Salta domanda</button>
+            </div>
+        </div>
+
+        <!-- ROUND 3: Epiteti -->
+        <div id="round3-section" class="quiz-section">
+            <div class="question-header">
+                <span class="question-number" id="question-progress-r3">Domanda 1 di 7</span>
+                <div class="timer" id="timer-r3">30</div>
+            </div>
+            
+            <div class="clue-box" id="epithet-clue"></div>
+            
+            <div class="input-group">
+                <input type="text" id="answer-input-r3" placeholder="Chi viene chiamato così?" autocomplete="off">
+                <button class="btn" onclick="checkAnswerR3()">Rispondi</button>
+            </div>
+            
+            <div class="feedback" id="feedback-r3"></div>
+            
+            <div class="button-group">
+                <button class="btn hidden" id="next-button-r3" onclick="nextQuestionR3()">Prossima domanda →</button>
+                <button class="btn" id="skip-button-r3" onclick="skipQuestionR3()">Salta domanda</button>
+            </div>
+        </div>
+        
+        <!-- RESULTS AREA -->
+        <div id="results-section" class="quiz-section results-section">
+            <h2>Quiz concluso! 🎉</h2>
+            <div class="final-score" id="final-score">0</div>
+            <div class="final-message" id="final-message"></div>
+            <button class="btn" onclick="location.reload()">Ricomincia</button>
+        </div>
+    </div>
+    
+    <script>
+        const round1Questions = [
+            {
+                name: "Achille",
+                clues: [
+                    "Sono il guerriero più forte dei Greci, figlio di una dea marina.",
+                    "Mi sono rifiutato di combattere dopo il litigio con Agamennone per Briseide.",
+                    "La mia unica debolezza è il tallone, come sapeva bene mia madre Teti."
+                ]
+            },
+            {
+                name: "Ettore",
+                clues: [
+                    "Difendo Troia e amo profondamente mia moglie Andromaca.",
+                    "Il mio destino è già scritto: so che morirò prima che cada Troia.",
+                    "Combatto con nobiltà, ma alla fine cadrò per mano di Achille."
+                ]
+            },
+            {
+                name: "Paride",
+                clues: [
+                    "Ho rapito Elena dalla Grecia per amore, scatenando una guerra terribile.",
+                    "Mio fratello Ettore mi rimprovera spesso, ma io continuo a combattere.",
+                    "Sono meno valoroso in battaglia, ma fortunato con le donne."
+                ]
+            },
+            {
+                name: "Elena",
+                clues: [
+                    "La mia bellezza ha scatenato una guerra che dura già dieci anni.",
+                    "Alcuni dicono che non ho scelto di andare via, che gli dèi mi hanno ingannata.",
+                    "Mi trovo sempre al centro di tutto, amata e odiata allo stesso tempo."
+                ]
+            },
+            {
+                name: "Aiace",
+                clues: [
+                    "Sono il guerriero più forte tra i Greci dopo Achille.",
+                    "Non parlo molto, preferisco agire: sono robusto, affidabile, e coraggioso.",
+                    "Proteggo i miei compagni con il mio scudo e la mia determinazione."
+                ]
+            },
+            {
+                name: "Patroclo",
+                clues: [
+                    "Sono l'amico più caro ad Achille, il suo compagno inseparabile.",
+                    "Indosso l'armatura di Achille per combattere al suo posto.",
+                    "La mia morte spinge Achille a tornare in battaglia per vendetta tremenda."
+                ]
+            },
+            {
+                name: "Diomede",
+                clues: [
+                    "Sono coraggioso e nobile, combatto bene anche senza Achille al fianco.",
+                    "Un giorno ferisco addirittura Afrodite, la dea dell'amore stessa!",
+                    "I Greci mi rispettano perché non mi arrendo mai di fronte ai nemici."
+                ]
+            },
+            {
+                name: "Priamo",
+                clues: [
+                    "Sono il re anziano di Troia, padre di molti figli valorosi.",
+                    "Vedo la morte avvicinarsi, ma continuo a proteggere la mia città.",
+                    "Nel mio dolore immenso, chiedo pace addirittura ad Achille stesso."
+                ]
+            },
+            {
+                name: "Andromaca",
+                clues: [
+                    "Sono la moglie fedele di Ettore, la donna che lo ama profondamente.",
+                    "Temo il giorno in cui perderò mio marito glorioso in battaglia.",
+                    "Mi oppongo alle sue scelte di combattere, ma lo seguo comunque con amore."
+                ]
+            },
+            {
+                name: "Agamennone",
+                clues: [
+                    "Sono il comandante supremo dei Greci, capo di tutti gli eserciti uniti.",
+                    "Mi litigio furiosamente con Achille per il bottino di guerra, una donna.",
+                    "Il mio orgoglio smisurato causa problemi gravissimi all'intero esercito greco."
+                ]
+            },
+            {
+                name: "Afrodite",
+                clues: [
+                    "Sono una dea, non un mortale, e proteggo apertamente il giovane Paride.",
+                    "Mio figlio Enea combatte dalla parte di Troia contro i Greci.",
+                    "Quando vengo ferita da Diomede, mi ritiro dall'Olimpo in pianto disperato."
+                ]
+            },
+            {
+                name: "Tersite",
+                clues: [
+                    "Sono il più brutto fra tutti i Greci, ma ho il coraggio di parlare.",
+                    "Critico e spregevole, oso addirittura insultare il grande Agamennone.",
+                    "Achille mi colpisce per aver osato deriderlo, e nessuno mi difende."
+                ]
+            },
+            {
+                name: "Ulisse",
+                clues: [
+                    "Sono saggio e ingegnoso, combatto con l'intelletto oltre che con la forza.",
+                    "Penso al futuro e alla mia isola Itaca dove mi aspettano moglie e figlio.",
+                    "Sono rispettato per la mia astuzia e la mia capacità di trovare soluzioni."
+                ]
+            }
+        ];
+
+        const round3Questions = [
+            { epithet: "Dai piedi veloci", answer: "Achille" },
+            { epithet: "Dagli occhi azzurri", answer: "Atena" },
+            { epithet: "Saettatore", answer: "Apollo" },
+            { epithet: "Portatore dell'Egida", answer: "Zeus" },
+            { epithet: "Parlatore petulante", answer: "Tersite" },
+            { epithet: "Saggio e ingegnoso", answer: "Ulisse" },
+            { epithet: "Domatore di cavalli", answer: "Ettore" }
+        ];
+
+        let currentRound = 1;
+        let currentQuestion = 0;
+        let points = 0;
+        let timeLeft = 30;
+        let isAnswering = false;
+        let timerInterval = null;
+
+        function startQuiz() {
+            showQuestion();
+            startTimer();
+        }
+
+        function showQuestion() {
+            if (currentRound === 1) {
+                const question = round1Questions[currentQuestion];
+                const randomClue = question.clues[Math.floor(Math.random() * question.clues.length)];
+
+                document.getElementById('clue').textContent = randomClue;
+                document.getElementById('current-question').textContent = currentQuestion + 1;
+                document.getElementById('question-progress').textContent = `Domanda ${currentQuestion + 1} di 13`;
+                document.getElementById('answer-input').value = '';
+                document.getElementById('answer-input').disabled = false;
+                document.getElementById('feedback').classList.remove('show', 'correct', 'incorrect');
+                document.getElementById('feedback').textContent = '';
+                document.getElementById('next-button').classList.add('hidden');
+                document.getElementById('skip-button').classList.remove('hidden');
+                document.getElementById('answer-input').focus();
+            } else if (currentRound === 3) {
+                const question = round3Questions[currentQuestion];
+                document.getElementById('epithet-clue').textContent = `Chi viene chiamato "${question.epithet}"?`;
+                document.getElementById('current-question').textContent = currentQuestion + 1;
+                document.getElementById('question-progress-r3').textContent = `Domanda ${currentQuestion + 1} di 7`;
+                document.getElementById('answer-input-r3').value = '';
+                document.getElementById('answer-input-r3').disabled = false;
+                document.getElementById('feedback-r3').classList.remove('show', 'correct', 'incorrect');
+                document.getElementById('feedback-r3').textContent = '';
+                document.getElementById('next-button-r3').classList.add('hidden');
+                document.getElementById('skip-button-r3').classList.remove('hidden');
+                document.getElementById('answer-input-r3').focus();
+            }
+
+            timeLeft = 30;
+            updateTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimer();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (!isAnswering) {
+                        if (currentRound === 1) {
+                            showFeedback('⏰ Tempo scaduto!', 'incorrect');
+                        } else {
+                            showFeedbackR3('⏰ Tempo scaduto!', 'incorrect');
+                        }
+                        setTimeout(nextQuestion, 1500);
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const timerEl = currentRound === 1 ? document.getElementById('timer') : document.getElementById('timer-r3');
+            timerEl.textContent = timeLeft;
+            timerEl.classList.remove('warning', 'danger');
+            if (timeLeft <= 10) timerEl.classList.add('warning');
+            if (timeLeft <= 5) timerEl.classList.add('danger');
+        }
+
+        function checkAnswer() {
+            if (isAnswering) return;
+
+            clearInterval(timerInterval);
+            isAnswering = true;
+            document.getElementById('answer-input').disabled = true;
+
+            const userAnswer = document.getElementById('answer-input').value.trim().toLowerCase();
+            const correctName = round1Questions[currentQuestion].name.toLowerCase();
+
+            if (userAnswer === correctName || userAnswer === correctName.split(' ')[0]) {
+                const bonus = Math.max(0, Math.floor((timeLeft / 30) * 10));
+                points += 10 + bonus;
+                showFeedback(`✓ Esatto! +${10 + bonus} punti`, 'correct');
+            } else {
+                showFeedback(`✗ Sbagliato! Era ${round1Questions[currentQuestion].name}`, 'incorrect');
+            }
+
+            document.getElementById('points-display').textContent = points;
+            document.getElementById('next-button').classList.remove('hidden');
+            document.getElementById('skip-button').classList.add('hidden');
+        }
+
+        function checkAnswerR3() {
+            if (isAnswering) return;
+
+            clearInterval(timerInterval);
+            isAnswering = true;
+            document.getElementById('answer-input-r3').disabled = true;
+
+            const userAnswer = document.getElementById('answer-input-r3').value.trim().toLowerCase();
+            const correctName = round3Questions[currentQuestion].answer.toLowerCase();
+
+            if (userAnswer === correctName || userAnswer === correctName.split(' ')[0]) {
+                const bonus = Math.max(0, Math.floor((timeLeft / 30) * 10));
+                points += 10 + bonus;
+                showFeedbackR3(`✓ Esatto! +${10 + bonus} punti`, 'correct');
+            } else {
+                showFeedbackR3(`✗ Sbagliato! Era ${round3Questions[currentQuestion].answer}`, 'incorrect');
+            }
+
+            document.getElementById('points-display').textContent = points;
+            document.getElementById('next-button-r3').classList.remove('hidden');
+            document.getElementById('skip-button-r3').classList.add('hidden');
+        }
+
+        function skipQuestion() {
+            clearInterval(timerInterval);
+            isAnswering = true;
+            showFeedback(`⏭️ Era ${round1Questions[currentQuestion].name}`, 'incorrect');
+            document.getElementById('next-button').classList.remove('hidden');
+            document.getElementById('skip-button').classList.add('hidden');
+        }
+
+        function skipQuestionR3() {
+            clearInterval(timerInterval);
+            isAnswering = true;
+            showFeedbackR3(`⏭️ Era ${round3Questions[currentQuestion].answer}`, 'incorrect');
+            document.getElementById('next-button-r3').classList.remove('hidden');
+            document.getElementById('skip-button-r3').classList.add('hidden');
+        }
+
+        function showFeedback(text, type) {
+            const feedbackEl = document.getElementById('feedback');
+            feedbackEl.textContent = text;
+            feedbackEl.classList.add('show', type);
+        }
+
+        function showFeedbackR3(text, type) {
+            const feedbackEl = document.getElementById('feedback-r3');
+            feedbackEl.textContent = text;
+            feedbackEl.classList.add('show', type);
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentRound === 1 && currentQuestion >= round1Questions.length) {
+                // Passa a Round 3
+                currentRound = 3;
+                currentQuestion = 0;
+                document.getElementById('round1-section').classList.remove('active');
+                document.getElementById('round3-section').classList.add('active');
+                document.getElementById('round-indicator').textContent = 'Round 3: Epiteti omerico';
+                document.getElementById('total-questions').textContent = '7';
+                isAnswering = false;
+                showQuestion();
+                startTimer();
+            } else if (currentRound === 3 && currentQuestion >= round3Questions.length) {
+                endQuiz();
+            } else {
+                isAnswering = false;
+                showQuestion();
+                startTimer();
+            }
+        }
+
+        function nextQuestionR3() {
+            nextQuestion();
+        }
+
+        function endQuiz() {
+            document.getElementById('round1-section').classList.remove('active');
+            document.getElementById('round3-section').classList.remove('active');
+            document.getElementById('results-section').classList.add('active');
+
+            document.getElementById('final-score').textContent = points;
+
+            const maxPoints = (round1Questions.length * 20) + (round3Questions.length * 20); // max 10+10 bonus per domanda
+            const percentage = (points / maxPoints) * 100;
+            let message = '';
+
+            if (percentage >= 90) {
+                message = "🏆 Sei un vero esperto dell'Iliade!";
+            } else if (percentage >= 80) {
+                message = "🥇 Straordinario! Conosci molto bene i personaggi!";
+            } else if (percentage >= 70) {
+                message = "🥈 Ottimo lavoro! Hai una buona conoscenza dell'Iliade!";
+            } else if (percentage >= 60) {
+                message = "📚 Bene! Conosci i personaggi principali.";
+            } else if (percentage >= 50) {
+                message = "🤔 Non male! Ma c'è ancora tanto da scoprire.";
+            } else {
+                message = "📖 Continua a leggere! L'Iliade ha molte storie affascinanti.";
+            }
+
+            document.getElementById('final-message').textContent = message;
+        }
+
+        startQuiz();
+    </script>
+</body>
+</html>
